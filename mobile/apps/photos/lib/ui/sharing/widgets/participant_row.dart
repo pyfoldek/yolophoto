@@ -87,11 +87,11 @@ class _ScrollableParticipantRosterState
         textScaler.scale(TextStyles.body.fontSize!) * TextStyles.body.height!;
     final roleExtent =
         textScaler.scale(TextStyles.mini.fontSize!) * TextStyles.mini.height!;
-    // Rows are as tall as MenuComponent makes them: a 44dp badge or the two
-    // lines of text, the chosen row padding, and the border.
+    // Rows are as tall as MenuComponent makes them: a 48dp trailing button or the
+    // two lines of text, the chosen row padding, and the border.
     return math.max(
       68.0,
-      math.max(44.0, titleExtent + Spacing.xs + roleExtent) +
+      math.max(48.0, titleExtent + Spacing.xs + roleExtent) +
           YoloStyle.rowPadding * 2 +
           2,
     );

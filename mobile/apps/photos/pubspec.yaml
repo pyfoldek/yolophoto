@@ -51,8 +51,6 @@ dependencies:
     path: ../../packages/frb
   ente_icons:
     path: ../../packages/ente_icons
-  ente_install_source:
-    path: ../../packages/install_source
   ente_lock_screen:
     path: ../../packages/lock_screen
   ente_mail:

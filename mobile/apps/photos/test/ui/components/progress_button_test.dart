@@ -66,7 +66,7 @@ void main() {
 
           final bandTop = image.height - (Spacing.xs * scale).toInt();
           // Just inside the rounded corner, where the bar begins.
-          const left = 32;
+          const left = 31;
           final right = image.width - left - 1;
           final (start, end) = direction == TextDirection.ltr
               ? (left, right)

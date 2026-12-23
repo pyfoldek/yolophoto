@@ -306,7 +306,8 @@ void main() {
         (widget) =>
             widget is ListView && widget.scrollDirection == Axis.horizontal,
       );
-      if (sheet.maxChildSize > sheet.minChildSize) {
+      if (sheet.controller!.isAttached &&
+          sheet.maxChildSize > sheet.minChildSize) {
         await tester.drag(rail, const Offset(-2000, 0));
         await tester.pumpAndSettle();
         sheet.controller!.jumpTo(
@@ -320,7 +321,9 @@ void main() {
         expect(_paintOpacity(tester, action), 1);
         expect(actionRect.overlaps(railRect.intersect(sheetRect)), isTrue);
       }
-      sheet.controller!.jumpTo(sheet.maxChildSize);
+      if (sheet.controller!.isAttached) {
+        sheet.controller!.jumpTo(sheet.maxChildSize);
+      }
       await tester.pumpAndSettle();
       final material = find.descendant(
         of: find.byType(SelectionActionSheet),

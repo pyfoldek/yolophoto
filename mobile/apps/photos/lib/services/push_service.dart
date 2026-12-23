@@ -37,10 +37,11 @@ class PushService {
 
   Future<void> init({BackgroundPushHandler? onBackgroundPush}) async {
     _prefs = await SharedPreferences.getInstance();
+    // YoloPhoto does not register with Google: on Android, changes arrive with
+    // the scheduled background sync and when the app is opened.
+    if (Platform.isAndroid) return;
     await Firebase.initializeApp();
-    if (Platform.isAndroid) {
-      FirebaseMessaging.onBackgroundMessage(handleAndroidBackgroundPush);
-    } else if (onBackgroundPush != null) {
+    if (onBackgroundPush != null) {
       FirebaseMessaging.onBackgroundMessage(onBackgroundPush);
     }
     if (_foregroundMessageSubscription != null) {

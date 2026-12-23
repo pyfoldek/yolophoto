@@ -593,7 +593,7 @@ void main() {
       final scroll = tester
           .widget<CustomScrollView>(find.byType(CustomScrollView))
           .controller!;
-      scroll.jumpTo(250);
+      scroll.jumpTo(360);
       await _settleImages(tester);
       expect(notice.hitTestable(), findsNothing);
       await tester.tap(find.byType(GalleryFileWidget).hitTestable().first);

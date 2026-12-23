@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:dio/dio.dart";
+import "package:ente_components/ente_components.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
@@ -136,7 +137,7 @@ void main() {
         final paragraph = tester.renderObject<RenderParagraph>(description);
         final fontSize = paragraph.text.style!.fontSize!;
         final scaled = paragraph.textScaler.scale(fontSize);
-        expect(scaled, 14 * scale);
+        expect(scaled, TextStyles.body.fontSize! * scale);
         expect(
           (paragraph.localToGlobal(Offset(0, scaled)) -
                   paragraph.localToGlobal(Offset.zero))

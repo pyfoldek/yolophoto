@@ -1,3 +1,12 @@
+# YoloPhoto
+
+Unofficial Android fork of Ente Photos: Material 3, live palettes, large rounded
+layout, metadata cleaning before sharing, on-device search by colour, no crash
+reporting. Not affiliated with Ente. Details and build steps (in Russian):
+[YOLOPHOTO.md](YOLOPHOTO.md). The original README follows.
+
+---
+
 <div align="center">
 
 <img src=".github/assets/ente-rocketship.png" width="400"/>

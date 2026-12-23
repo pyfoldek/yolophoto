@@ -66,7 +66,10 @@ void main() {
       final input = tester.widget<TextField>(find.byType(TextField));
       expect(input.readOnly, isTrue);
       expect(input.enabled, isTrue);
-      expect(_fieldDecoration(tester).color, ColorTokens.light.fillLight);
+      expect(
+        _fieldDecoration(tester).color,
+        ColorTokens.forApp(ComponentApp.photos).fillLight,
+      );
     },
   );
 
@@ -219,7 +222,7 @@ void main() {
 
     expect(
       _fieldDecoration(tester).border?.top.color,
-      ColorTokens.light.warning,
+      ColorTokens.forApp(ComponentApp.photos).warning,
     );
   });
 

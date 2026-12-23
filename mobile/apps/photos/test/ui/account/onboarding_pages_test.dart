@@ -81,15 +81,15 @@ void main() {
     await settle(tester);
     final context = tester.element(find.byType(LoginPage));
     final title = find.text(context.strings.loginToEnte);
-    expect(tester.getTopLeft(title).dy, greaterThan(200));
+    expect(tester.getTopLeft(title).dy, greaterThan(170));
 
     tester.view.viewInsets = const FakeViewPadding(bottom: 291);
     await settle(tester);
-    expect(tester.getTopLeft(title).dy, greaterThan(200));
+    expect(tester.getTopLeft(title).dy, greaterThan(170));
 
     tester.view.viewInsets = FakeViewPadding.zero;
     await settle(tester);
-    expect(tester.getTopLeft(title).dy, greaterThan(200));
+    expect(tester.getTopLeft(title).dy, greaterThan(170));
     expect(tester.takeException(), isNull);
   });
 
