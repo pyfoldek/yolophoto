@@ -2,6 +2,7 @@ import "dart:async";
 import 'dart:io';
 
 import 'package:adaptive_theme/adaptive_theme.dart';
+import "package:ente_components/theme/yolo_style.dart";
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
@@ -18,7 +19,6 @@ import "package:photos/locale.dart";
 import "package:photos/service_locator.dart";
 import 'package:photos/services/app_lifecycle_service.dart';
 import "package:photos/services/app_navigation_service.dart";
-import "package:photos/services/christmas_app_icon_service.dart";
 import "package:photos/services/home_widget_service.dart";
 import "package:photos/services/machine_learning/ml_run_control.dart";
 import "package:photos/services/machine_learning/ml_service.dart";
@@ -86,11 +86,11 @@ class _EnteAppState extends State<EnteApp> with WidgetsBindingObserver {
       );
     }
     WidgetsBinding.instance.addObserver(this);
+    YoloStyle.instance.addListener(_applyStyle);
     setupSubscription();
     if (!_isPickerLaunch) {
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        unawaited(ChristmasAppIconService.instance.update());
-      }
+      if (WidgetsBinding.instance.lifecycleState ==
+          AppLifecycleState.resumed) {}
       memoriesCacheService.onAppOpened();
     }
   }
@@ -228,6 +228,14 @@ class _EnteAppState extends State<EnteApp> with WidgetsBindingObserver {
     return const HomeWidget();
   }
 
+  void _applyStyle() {
+    final context = AppNavigationService.instance.navigatorKey.currentContext;
+    if (context == null) return;
+    AdaptiveTheme.of(
+      context,
+    ).setTheme(light: lightThemeData, dark: darkThemeData);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Listener(
@@ -241,7 +249,7 @@ class _EnteAppState extends State<EnteApp> with WidgetsBindingObserver {
         builder: (lightTheme, dartTheme) => MaterialApp(
           navigatorKey: AppNavigationService.instance.navigatorKey,
           navigatorObservers: [AppNavigationService.instance.routeObserver],
-          title: "ente",
+          title: "YoloPhoto",
           themeMode: ThemeMode.system,
           theme: lightTheme,
           darkTheme: dartTheme,
@@ -262,6 +270,7 @@ class _EnteAppState extends State<EnteApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    YoloStyle.instance.removeListener(_applyStyle);
     _memoriesChangedSubscription.cancel();
     _peopleChangedSubscription.cancel();
     _changeCallbackDebouncer.cancelDebounceTimer();
@@ -281,7 +290,6 @@ class _EnteAppState extends State<EnteApp> with WidgetsBindingObserver {
       if (_isPickerLaunch) {
         return;
       }
-      unawaited(ChristmasAppIconService.instance.update());
       if (_wasPaused) {
         _wasPaused = false;
         unawaited(_reloadCachesUpdatedInBackground(lastAppOpenTime));

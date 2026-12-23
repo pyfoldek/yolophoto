@@ -6,7 +6,6 @@ import "package:ente_components/hugeicons.dart";
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import "package:intl/intl.dart";
 import "package:logging/logging.dart";
 import 'package:photos/core/event_bus.dart';
@@ -22,8 +21,6 @@ import 'package:photos/services/sync/sync_service.dart';
 import "package:photos/theme/ente_theme.dart";
 import 'package:photos/ui/account/verify_recovery_page.dart';
 import 'package:photos/ui/components/home_header_widget.dart';
-import 'package:photos/ui/home/christmas/christmas_lights_banner.dart';
-import 'package:photos/ui/home/christmas/christmas_utils.dart';
 import 'package:photos/ui/home/header_error_widget.dart';
 import "package:photos/ui/home/large_backup_screen.dart";
 import "package:photos/ui/settings/backup/backup_settings_screen.dart";
@@ -119,7 +116,6 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (isChristmasPeriod()) const ChristmasLightsBanner(),
         HomeHeaderWidget(
           centerWidget: _showStatus && !_showErrorBanner
               ? GestureDetector(
@@ -134,14 +130,10 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   },
                   child: const SyncStatusWidget(),
                 )
-              : SvgPicture.asset(
-                  "assets/ente-branding.svg",
-                  height: 15,
-                  colorFilter: ColorFilter.mode(
-                    Theme.of(context).brightness == Brightness.light
-                        ? Colors.black
-                        : Colors.white,
-                    BlendMode.srcIn,
+              : Text(
+                  "YoloPhoto",
+                  style: TextStyles.display3.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
         ),
@@ -338,10 +330,7 @@ class _SyncStatusWidgetState extends State<SyncStatusWidget> {
 }
 
 class RefreshIndicatorWidget extends StatelessWidget {
-  static const _inProgressIcon = CircularProgressIndicator(
-    strokeWidth: 2,
-    valueColor: AlwaysStoppedAnimation<Color>(Color.fromRGBO(45, 194, 98, 1.0)),
-  );
+  static const _inProgressIcon = CircularProgressIndicator(strokeWidth: 3);
 
   final String text;
 

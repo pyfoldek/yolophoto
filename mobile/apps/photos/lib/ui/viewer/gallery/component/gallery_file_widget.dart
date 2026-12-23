@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:math";
 
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:flutter/material.dart";
@@ -30,6 +31,7 @@ import "package:photos/ui/viewer/gallery/state/gallery_context_state.dart";
 import "package:photos/ui/viewer/gallery/state/gallery_files_inherited_widget.dart";
 import "package:photos/ui/viewer/gallery/state/gallery_swipe_helper.dart";
 import "package:photos/ui/viewer/gallery/state/selection_state.dart";
+import "package:photos/yolo/yolo_settings.dart";
 
 Color galleryFileSelectionColor(
   BuildContext context,
@@ -72,7 +74,9 @@ class GalleryFileWidget extends StatefulWidget {
 }
 
 class _GalleryFileWidgetState extends State<GalleryFileWidget> {
-  static const borderRadius = BorderRadius.all(Radius.circular(1));
+  BorderRadius get borderRadius => BorderRadius.circular(
+    min(YoloSettings.instance.tileRadius, 72 / widget.photoGridSize),
+  );
   static final _logger = Logger("GalleryFileWidget");
   late bool _isFileSelected;
   late final _heroThumbnailKey = GlobalKey();
@@ -222,8 +226,8 @@ class _GalleryFileWidgetState extends State<GalleryFileWidget> {
                   ),
                 ),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Color.fromARGB(102, 0, 0, 0),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(102, 0, 0, 0),
                     borderRadius: borderRadius,
                   ),
                 ),

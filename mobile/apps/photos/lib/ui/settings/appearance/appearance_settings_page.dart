@@ -13,6 +13,8 @@ import "package:photos/app.dart";
 import "package:photos/locale.dart";
 import "package:photos/ui/settings/app_icon_selection_screen.dart";
 import "package:photos/ui/settings/gallery_settings_screen.dart";
+import "package:photos/yolo/ui/style_settings_page.dart";
+import "package:photos/yolo/yolo_strings.dart";
 
 class AppearanceSettingsPage extends StatefulWidget {
   const AppearanceSettingsPage({super.key});
@@ -43,6 +45,19 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
     return SettingsPageScaffold(
       title: l10n.appearance,
       children: [
+        SettingsItem(
+          title: yolo(context, "Стиль", "Style"),
+          subtitle: yolo(
+            context,
+            "Цвет, формы и вид галереи",
+            "Colour, shapes and gallery look",
+          ),
+          icon: HugeIcons.strokeRoundedPaintBoard,
+          onTap: () async {
+            await routeToPage(context, const StyleSettingsPage());
+          },
+        ),
+        const SizedBox(height: 8),
         if (Platform.isAndroid || kDebugMode) ...[
           SettingsItem(
             title: l10n.theme,

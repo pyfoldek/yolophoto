@@ -1,30 +1,18 @@
-import "dart:async";
-
 import "package:ente_components/ente_components.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:ente_ui/components/loading_widget.dart";
 import "package:figma_squircle/figma_squircle.dart";
 import "package:flutter/material.dart";
+import "package:flutter_svg/flutter_svg.dart";
 import "package:launcher_icon_switcher/launcher_icon_switcher.dart";
 import "package:logging/logging.dart";
-import "package:photos/services/christmas_app_icon_service.dart";
 import "package:photos/theme/ente_theme.dart";
 
 enum AppIcon {
-  iconGreen("Default", "IconGreen", "assets/launcher_icon/icon-green.png"),
-  iconLight("Light", "IconLight", "assets/launcher_icon/icon-light.png"),
-  iconDark("Dark", "IconDark", "assets/launcher_icon/icon-dark.png"),
-  iconOG("OG", "IconOG", "assets/launcher_icon/icon-og.png"),
-  iconDuckyHuggingE(
-    "Ducky",
-    "IconDuckyHuggingE",
-    "assets/launcher_icon/icon-ducky-hugging-e.png",
-  ),
-  iconChristmas(
-    "Christmas",
-    "IconChristmas",
-    "assets/launcher_icon/icon-christmas.png",
-  );
+  iconGreen("Violet", "IconGreen", "assets/launcher_icon/yolo-green.svg"),
+  iconLight("Light", "IconLight", "assets/launcher_icon/yolo-light.svg"),
+  iconDark("Dark", "IconDark", "assets/launcher_icon/yolo-dark.svg"),
+  iconOG("Sunset", "IconOG", "assets/launcher_icon/yolo-og.svg");
 
   final String name;
   final String id;
@@ -53,13 +41,7 @@ class _AppIconSelectionScreenState extends State<AppIconSelectionScreen> {
       AppIcon.iconGreen.id,
     );
     _loadCurrentIcon();
-    _lifecycleListener = AppLifecycleListener(
-      onResume: () => unawaited(
-        ChristmasAppIconService.instance.update().then(
-          (_) => _loadCurrentIcon(),
-        ),
-      ),
-    );
+    _lifecycleListener = AppLifecycleListener(onResume: _loadCurrentIcon);
   }
 
   @override
@@ -85,7 +67,6 @@ class _AppIconSelectionScreenState extends State<AppIconSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final showChristmas = ChristmasAppIconService.instance.isChristmasWindow;
     return SettingsPageScaffold(
       title: context.strings.appIcon,
       children: _currentIcon == null
@@ -99,25 +80,17 @@ class _AppIconSelectionScreenState extends State<AppIconSelectionScreen> {
             ]
           : [
               for (final icon in AppIcon.values)
-                if (icon != AppIcon.iconChristmas ||
-                    showChristmas ||
-                    icon.id == _currentIcon)
-                  _AppIconTile(icon, icon.id == _currentIcon, () {
-                    if (icon.id != _currentIcon) {
-                      _changeIcon(icon.id);
-                    }
-                  }),
+                _AppIconTile(icon, icon.id == _currentIcon, () {
+                  if (icon.id != _currentIcon) {
+                    _changeIcon(icon.id);
+                  }
+                }),
             ],
     );
   }
 
   Future<void> _changeIcon(String icon) async {
     try {
-      if (icon == AppIcon.iconChristmas.id) {
-        await ChristmasAppIconService.instance.rememberIconBeforeChristmas(
-          _currentIcon!,
-        );
-      }
       _logger.info("Changing icon to " + icon);
       await _iconSwitcher.setIcon(icon);
       _logger.info("Icon changed to " + icon);
@@ -148,7 +121,7 @@ class _AppIconTile extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: colors.fillLight,
-            borderRadius: const BorderRadius.all(Radius.circular(Radii.sm)),
+            borderRadius: YoloStyle.radius(Radii.button),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
@@ -181,10 +154,10 @@ class _AppIconTile extends StatelessWidget {
                         cornerRadius: 12,
                         cornerSmoothing: 1,
                       ),
-                      child: Image(
+                      child: SvgPicture.asset(
+                        appIcon.path,
                         width: 60,
                         height: 60,
-                        image: AssetImage(appIcon.path),
                       ),
                     ),
                     const SizedBox(width: 12),

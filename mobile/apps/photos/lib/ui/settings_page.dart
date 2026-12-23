@@ -33,13 +33,14 @@ import "package:photos/ui/settings/memories_settings_screen.dart";
 import "package:photos/ui/settings/ml/machine_learning_settings_page.dart";
 import "package:photos/ui/settings/notification_settings_screen.dart";
 import "package:photos/ui/settings/search/settings_search_registry.dart";
-import "package:photos/ui/settings/security/security_settings_page.dart";
 import "package:photos/ui/settings/storage_card_widget.dart";
 import "package:photos/ui/settings/streaming/video_streaming_settings_page.dart";
 import "package:photos/ui/settings/support/help_support_page.dart";
 import "package:photos/ui/settings/widget_settings_screen.dart";
 import "package:photos/ui/sharing/verify_identity_dialog.dart";
 import "package:photos/utils/dialog_util.dart";
+import "package:photos/yolo/ui/privacy_settings_page.dart";
+import "package:photos/yolo/yolo_strings.dart";
 
 class SettingsPage extends StatelessWidget {
   final ValueNotifier<String?> emailNotifier;
@@ -118,15 +119,25 @@ class _SettingsBody extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             _buildMenuItem(
-              title: context.strings.security,
+              title: yolo(context, "Приватность", "Privacy"),
+              subtitle: yolo(
+                context,
+                "Отправка без метаданных, замок, скромный режим",
+                "Clean sharing, lock, modest mode",
+              ),
               icon: HugeIcons.strokeRoundedSecurityCheck,
               onTap: () async {
-                await routeToPage(context, const SecuritySettingsPage());
+                await routeToPage(context, const PrivacySettingsPage());
               },
             ),
             const SizedBox(height: 8),
             _buildMenuItem(
               title: context.strings.appearance,
+              subtitle: yolo(
+                context,
+                "Цвет, формы, тема, галерея",
+                "Colour, shapes, theme, gallery",
+              ),
               icon: HugeIcons.strokeRoundedPaintBoard,
               onTap: () async {
                 await routeToPage(context, const AppearanceSettingsPage());
@@ -254,7 +265,7 @@ class _SettingsBody extends StatelessWidget {
         ),
         child: Icon(
           Icons.arrow_forward_rounded,
-          color: colors.specialWhite,
+          color: YoloStyle.onColor(colors.green),
           size: 20,
         ),
       ),

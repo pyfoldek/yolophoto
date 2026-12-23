@@ -20,6 +20,9 @@ import "package:photos/ui/settings/security/security_settings_page.dart";
 import "package:photos/ui/settings/streaming/video_streaming_settings_page.dart";
 import "package:photos/ui/settings/support/help_support_page.dart";
 import "package:photos/ui/settings/widget_settings_screen.dart";
+import "package:photos/yolo/ui/privacy_settings_page.dart";
+import "package:photos/yolo/ui/style_settings_page.dart";
+import "package:photos/yolo/yolo_strings.dart";
 
 class SettingsSearchRegistry {
   static List<SettingsSearchItem> getSearchableItems(BuildContext context) {
@@ -230,13 +233,33 @@ class SettingsSearchRegistry {
           keywords: ["passkey", "webauthn", "biometric"],
         ),
       SettingsSearchItem(
-        title: l10n.crashReporting,
-        subtitle: l10n.security,
-        sectionPath: l10n.security,
-        icon: HugeIcons.strokeRoundedBug02,
-        routeBuilder: (_) => const SecuritySettingsPage(),
-        isSubPage: true,
-        keywords: ["crash", "reporting", "diagnostics"],
+        title: yolo(context, "Стиль", "Style"),
+        sectionPath: yolo(context, "Стиль", "Style"),
+        icon: HugeIcons.strokeRoundedPaintBoard,
+        routeBuilder: (_) => const StyleSettingsPage(),
+        keywords: [
+          "color",
+          "theme",
+          "material",
+          "corners",
+          "цвет",
+          "тема",
+          "скругления",
+        ],
+      ),
+      SettingsSearchItem(
+        title: yolo(context, "Приватность", "Privacy"),
+        sectionPath: yolo(context, "Приватность", "Privacy"),
+        icon: HugeIcons.strokeRoundedSecurityCheck,
+        routeBuilder: (_) => const PrivacySettingsPage(),
+        keywords: [
+          "metadata",
+          "screenshot",
+          "blur",
+          "метаданные",
+          "скриншоты",
+          "скромный",
+        ],
       ),
       SettingsSearchItem(
         title: l10n.appLock,

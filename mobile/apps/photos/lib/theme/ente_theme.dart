@@ -24,7 +24,7 @@ class EnteTheme {
   }
 }
 
-EnteTheme lightTheme = EnteTheme(
+EnteTheme get lightTheme => EnteTheme(
   lightTextTheme,
   lightScheme,
   shadowFloat: shadowFloatLight,
@@ -32,7 +32,7 @@ EnteTheme lightTheme = EnteTheme(
   shadowButton: shadowButtonLight,
 );
 
-EnteTheme darkTheme = EnteTheme(
+EnteTheme get darkTheme => EnteTheme(
   darkTextTheme,
   darkScheme,
   shadowFloat: shadowFloatDark,

@@ -1,21 +1,16 @@
 import 'dart:async';
 
-import 'package:ente_components/theme/icon_sizes.dart';
-import 'package:ente_components/theme/radii.dart';
-import 'package:ente_components/theme/spacing.dart';
-import 'package:ente_components/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:photos/core/event_bus.dart';
 import 'package:photos/events/tab_changed_event.dart';
 import 'package:photos/models/home_tab.dart';
 import "package:photos/models/selected_albums.dart";
 import 'package:photos/models/selected_files.dart';
-import 'package:photos/ui/tabs/nav_bar.dart';
+import 'package:photos/ui/tabs/yolo_nav_bar.dart';
+import 'package:photos/yolo/yolo_settings.dart';
+import 'package:photos/yolo/yolo_strings.dart';
 
-const double homeBottomNavigationBarHeight = 70;
-const double _homeNavButtonPadding = 10;
-const double _homeNavItemSpacing = 22;
+const double homeBottomNavigationBarHeight = YoloNavBar.height + 12;
 
 class HomeBottomNavigationBar extends StatefulWidget {
   const HomeBottomNavigationBar(
@@ -130,18 +125,19 @@ class _HomeBottomNavigationBarState extends State<HomeBottomNavigationBar> {
             ignoring: filesAreSelected || albumsAreSelected,
             child: ListView(
               physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _HomeNavBar(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: _HomeNavBar(
                       selectedIndex: currentTabIndex,
                       showFeed: widget.showFeed,
                       onTabChange: (index) {
                         _onTabChange(index, mode: "OnPressed");
                       },
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -159,123 +155,47 @@ class _HomeNavBar extends StatelessWidget {
     required this.onTabChange,
   });
 
-  static const _tabs = [
-    _HomeNavTab(
-      semanticLabel: 'Home',
-      semanticIdentifier: 'ente.photos.tab.home',
-      outlineAsset: 'assets/icons/nav_bar/home_outline.svg',
-      filledAsset: 'assets/icons/nav_bar/home_filled.svg',
-    ),
-    _HomeNavTab(
-      semanticLabel: 'Albums',
-      semanticIdentifier: 'ente.photos.tab.albums',
-      outlineAsset: 'assets/icons/nav_bar/albums_outline.svg',
-      filledAsset: 'assets/icons/nav_bar/albums_filled.svg',
-    ),
-    _HomeNavTab(
-      semanticLabel: 'Feed',
-      semanticIdentifier: 'ente.photos.tab.feed',
-      outlineAsset: 'assets/icons/nav_bar/feed_outline.svg',
-      filledAsset: 'assets/icons/nav_bar/feed_filled.svg',
-    ),
-    _HomeNavTab(
-      semanticLabel: 'Search',
-      semanticIdentifier: 'ente.photos.tab.search',
-      outlineAsset: 'assets/icons/nav_bar/search_outline.svg',
-      filledAsset: 'assets/icons/nav_bar/search_filled.svg',
-    ),
-  ];
-
   final int selectedIndex;
   final bool showFeed;
   final ValueChanged<int> onTabChange;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.componentColors;
+    final tabs = [
+      YoloNavItem(
+        label: yolo(context, 'Фото', 'Photos'),
+        identifier: 'ente.photos.tab.home',
+        outlineAsset: 'assets/icons/nav_bar/home_outline.svg',
+        filledAsset: 'assets/icons/nav_bar/home_filled.svg',
+      ),
+      YoloNavItem(
+        label: yolo(context, 'Альбомы', 'Albums'),
+        identifier: 'ente.photos.tab.albums',
+        outlineAsset: 'assets/icons/nav_bar/albums_outline.svg',
+        filledAsset: 'assets/icons/nav_bar/albums_filled.svg',
+      ),
+      YoloNavItem(
+        label: yolo(context, 'Лента', 'Feed'),
+        identifier: 'ente.photos.tab.feed',
+        outlineAsset: 'assets/icons/nav_bar/feed_outline.svg',
+        filledAsset: 'assets/icons/nav_bar/feed_filled.svg',
+      ),
+      YoloNavItem(
+        label: yolo(context, 'Поиск', 'Search'),
+        identifier: 'ente.photos.tab.search',
+        outlineAsset: 'assets/icons/nav_bar/search_outline.svg',
+        filledAsset: 'assets/icons/nav_bar/search_filled.svg',
+      ),
+    ];
     final tabIndices = homeTabIndices(showFeed: showFeed);
-    return GNav(
-      curve: Curves.easeOutExpo,
-      backgroundColor: colors.fillLight,
-      mainAxisAlignment: MainAxisAlignment.center,
-      padding: const EdgeInsets.all(_homeNavButtonPadding),
-      duration: const Duration(milliseconds: 200),
-      gap: 0,
-      borderRadius: Radii.button,
-      boxShadow: const [
-        BoxShadow(
-          color: Color.fromRGBO(0, 0, 0, 0.25),
-          offset: Offset(0, 4),
-          blurRadius: 8.75,
-        ),
-      ],
-      tabBorderRadius: Radii.md,
-      tabBackgroundColor: colors.fillDark,
-      haptic: false,
-      selectedIndex: tabIndices.indexOf(selectedIndex),
-      onTabChange: (index) => onTabChange(tabIndices[index]),
-      tabs: List.generate(tabIndices.length, (index) {
-        final tabIndex = tabIndices[index];
-        final tab = _tabs[tabIndex];
-        return GButton(
-          margin: EdgeInsets.only(
-            left: index == 0 ? Spacing.lg : _homeNavItemSpacing,
-            right: index == tabIndices.length - 1
-                ? Spacing.lg
-                : _homeNavItemSpacing,
-            top: Spacing.md,
-            bottom: Spacing.md,
-          ),
-          text: '',
-          semanticLabel: tab.semanticLabel,
-          semanticIdentifier: tab.semanticIdentifier,
-          leading: SizedBox.square(
-            dimension: IconSizes.small,
-            child: _HomeNavIcon(
-              tab: tab,
-              selected: selectedIndex == tabIndex,
-              color: colors.iconColor,
-            ),
-          ),
-        );
-      }),
+    return ListenableBuilder(
+      listenable: YoloSettings.instance,
+      builder: (context, _) => YoloNavBar(
+        items: [for (final index in tabIndices) tabs[index]],
+        selectedIndex: tabIndices.indexOf(selectedIndex),
+        showLabels: YoloSettings.instance.showNavLabels,
+        onTap: (index) => onTabChange(tabIndices[index]),
+      ),
     );
   }
-}
-
-class _HomeNavIcon extends StatelessWidget {
-  const _HomeNavIcon({
-    required this.tab,
-    required this.selected,
-    required this.color,
-  });
-
-  final _HomeNavTab tab;
-  final bool selected;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorFilter = ColorFilter.mode(color, BlendMode.srcIn);
-    return SvgPicture.asset(
-      selected ? tab.filledAsset : tab.outlineAsset,
-      width: IconSizes.small,
-      height: IconSizes.small,
-      colorFilter: colorFilter,
-    );
-  }
-}
-
-class _HomeNavTab {
-  const _HomeNavTab({
-    required this.semanticLabel,
-    required this.semanticIdentifier,
-    required this.outlineAsset,
-    required this.filledAsset,
-  });
-
-  final String semanticLabel;
-  final String semanticIdentifier;
-  final String outlineAsset;
-  final String filledAsset;
 }

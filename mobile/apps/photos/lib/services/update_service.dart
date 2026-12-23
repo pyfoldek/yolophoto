@@ -155,37 +155,15 @@ class UpdateService {
     return LatestVersionInfo.fromMap(response.data["latestVersion"]);
   }
 
-  bool isIndependent() {
-    if (Platform.isIOS) {
-      return false;
-    }
-    if (!kDebugMode &&
-        _packageInfo.packageName != "io.ente.photos.independent") {
-      return false;
-    }
-    return true;
-  }
+  // Upstream publishes updates for its own builds only, and they cannot be
+  // installed over YoloPhoto.
+  bool isIndependent() => false;
 
-  bool isIndependentFlavor() {
-    if (Platform.isIOS) {
-      return false;
-    }
-    return _packageInfo.packageName.startsWith("io.ente.photos.independent");
-  }
+  bool isIndependentFlavor() => Platform.isAndroid;
 
-  bool isFDroidFlavor() {
-    if (Platform.isIOS) {
-      return false;
-    }
-    return _packageInfo.packageName.startsWith("io.ente.photos.fdroid");
-  }
+  bool isFDroidFlavor() => false;
 
-  bool isPlayStoreFlavor() {
-    if (Platform.isIOS) {
-      return false;
-    }
-    return !isIndependentFlavor() && !isFDroidFlavor();
-  }
+  bool isPlayStoreFlavor() => false;
 }
 
 class LatestVersionInfo {

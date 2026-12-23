@@ -5,7 +5,7 @@ import "package:ente_components/ente_components.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
 import "package:photos/ui/home/referral_source_bubble.dart";
-import "package:photos/ui/home/wizard_ducky_widget.dart";
+import "package:photos/yolo/ui/yolo_hero.dart";
 
 class FirstImportView extends StatelessWidget {
   const FirstImportView({
@@ -146,10 +146,10 @@ class FirstImportView extends StatelessWidget {
         }
         final duckySpace = constraints.maxHeight - textHeight - _duckyBottomGap;
         final duckyHeight = math.min(
-          WizardDuckyWidget.height,
+          _ImportArt.height,
           duckySpace *
-              WizardDuckyWidget.height /
-              (WizardDuckyWidget.height + _topGapShare + _bottomGapShare),
+              _ImportArt.height /
+              (_ImportArt.height + _topGapShare + _bottomGapShare),
         );
         final showsDucky = duckyHeight >= _duckyMinHeight;
         final freeHeight =
@@ -172,7 +172,7 @@ class FirstImportView extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: _duckyBottomGap),
                 child: SizedBox(
                   height: math.max(0, duckyHeight),
-                  child: WizardDuckyWidget(isDone: showsReady),
+                  child: const FittedBox(child: YoloHero()),
                 ),
               ),
             ),
@@ -307,4 +307,8 @@ class _StatusTextState extends State<_StatusText> {
       ],
     );
   }
+}
+
+abstract final class _ImportArt {
+  static const double height = 176;
 }

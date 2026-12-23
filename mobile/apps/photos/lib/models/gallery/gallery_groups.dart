@@ -23,6 +23,7 @@ import "package:photos/ui/viewer/gallery/component/dummy_file_widget.dart";
 import "package:photos/ui/viewer/gallery/component/gallery_file_widget.dart";
 import "package:photos/ui/viewer/gallery/component/group/group_header_widget.dart";
 import "package:photos/ui/viewer/gallery/component/group/type.dart";
+import "package:photos/yolo/yolo_settings.dart";
 import "package:uuid/uuid.dart";
 
 typedef _JustifiedZoomRequest = ({
@@ -67,7 +68,7 @@ class GalleryGroups {
   final bool sortOrderAsc;
   final double widthAvailable;
   final double groupHeaderExtent;
-  static const double spacing = galleryGridSpacing;
+  static double get spacing => YoloSettings.instance.tileGap;
   GalleryGroups({
     required this.allFiles,
     required this.groupType,
@@ -422,7 +423,7 @@ class GalleryGroups {
     int rowIndex,
   ) {
     if (!groupType.showGroupHeader()) {
-      return const SizedBox(height: spacing);
+      return SizedBox(height: spacing);
     }
     return GroupHeaderWidget(
       title: _groupIdToGroupDataMap[groupID]!.groupType.getTitle(

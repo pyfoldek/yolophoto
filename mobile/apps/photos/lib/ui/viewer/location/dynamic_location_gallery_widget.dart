@@ -13,6 +13,7 @@ import "package:photos/settings/local_settings.dart";
 import 'package:photos/states/location_state.dart';
 import "package:photos/ui/viewer/gallery/gallery.dart";
 import "package:photos/ui/viewer/gallery/state/gallery_files_inherited_widget.dart";
+import "package:photos/yolo/yolo_settings.dart";
 
 class DynamicLocationGalleryWidget extends StatefulWidget {
   final ValueNotifier<int?> memoriesCountNotifier;
@@ -124,7 +125,7 @@ class _DynamicLocationGalleryWidgetState
   double _galleryHeight(int fileCount, double widthOfGrid) {
     final photoGridSize = localSettings.getPhotoGridSize();
     final totalWhiteSpaceBetweenPhotos =
-        galleryGridSpacing * (photoGridSize - 1);
+        YoloSettings.instance.tileGap * (photoGridSize - 1);
 
     final thumbnailHeight =
         ((widthOfGrid - totalWhiteSpaceBetweenPhotos) / photoGridSize);
@@ -133,7 +134,7 @@ class _DynamicLocationGalleryWidgetState
 
     final galleryHeight =
         (thumbnailHeight * numberOfRows) +
-        (galleryGridSpacing * (numberOfRows - 1));
+        (YoloSettings.instance.tileGap * (numberOfRows - 1));
     return galleryHeight + 120;
   }
 }

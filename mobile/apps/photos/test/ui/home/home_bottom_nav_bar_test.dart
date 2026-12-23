@@ -1,3 +1,5 @@
+import "dart:ui" show Tristate;
+
 import "package:ente_components/theme/theme.dart";
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -6,7 +8,6 @@ import "package:photos/events/tab_changed_event.dart";
 import "package:photos/models/selected_albums.dart";
 import "package:photos/models/selected_files.dart";
 import "package:photos/ui/home/home_bottom_nav_bar.dart";
-import "package:photos/ui/tabs/nav_bar.dart";
 
 void main() {
   for (final showFeed in [false, true]) {
@@ -47,7 +48,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.bySemanticsLabel("Home"), findsOneWidget);
+        expect(find.bySemanticsLabel("Photos"), findsOneWidget);
         expect(find.bySemanticsLabel("Albums"), findsOneWidget);
         expect(
           find.bySemanticsLabel("Feed"),
@@ -60,10 +61,10 @@ void main() {
 
         Bus.instance.fire(TabChangedEvent(3, TabChangedEventSource.pageView));
         await tester.pumpAndSettle();
-        final searchButton = tester.widget<GButton>(
-          find.ancestor(of: search, matching: find.byType(GButton)),
+        expect(
+          tester.getSemantics(search).flagsCollection.isSelected,
+          Tristate.isTrue,
         );
-        expect(searchButton.active, isTrue);
 
         await tester.tap(search);
         await tester.pumpAndSettle();

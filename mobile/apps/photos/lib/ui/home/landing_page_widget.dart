@@ -10,7 +10,6 @@ import "package:photos/app.dart";
 import 'package:photos/core/configuration.dart';
 import "package:photos/locale.dart";
 import "package:photos/service_locator.dart";
-import "package:photos/theme/ente_theme.dart";
 import 'package:photos/ui/account/email_entry_page.dart';
 import 'package:photos/ui/account/login_page.dart';
 import 'package:photos/ui/account/password_entry_page.dart';
@@ -21,7 +20,7 @@ import 'package:photos/ui/components/models/button_type.dart';
 import 'package:photos/ui/payment/subscription.dart';
 import "package:photos/ui/settings/developer_settings_tap_area.dart";
 import "package:photos/ui/settings/developer_settings_widget.dart";
-import "package:rive/rive.dart" as rive;
+import "package:photos/yolo/ui/yolo_hero.dart";
 
 class LandingPageWidget extends StatefulWidget {
   const LandingPageWidget({required this.onStartWithoutAccount, super.key});
@@ -32,194 +31,158 @@ class LandingPageWidget extends StatefulWidget {
 }
 
 class _LandingPageWidgetState extends State<LandingPageWidget> {
-  late final rive.FileLoader _onboardingAnimationLoader;
-
   @override
   void initState() {
     super.initState();
-    _onboardingAnimationLoader = rive.FileLoader.fromAsset(
-      "assets/onboarding.riv",
-      riveFactory: rive.Factory.flutter,
-    );
     Future(_showAutoLogoutDialogIfRequired);
   }
 
   @override
-  void dispose() {
-    _onboardingAnimationLoader.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final lightComponentTheme = ComponentTheme.lightTheme(
-      app: ComponentApp.photos,
-    );
-    return Theme(
-      data: lightComponentTheme,
-      child: Builder(
-        builder: (context) {
-          final colorScheme = getEnteColorScheme(context);
-          return Scaffold(
-            backgroundColor: colorScheme.greenBase,
-            body: SafeArea(
-              child: DeveloperSettingsTapArea(
-                onSettingsChanged: () {
-                  setState(() {});
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return SingleChildScrollView(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: constraints.maxHeight,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (kDebugMode) _buildDebugLanguageButton(),
-
-                                    _buildOnboardingAnimation(),
-
-                                    Text(
-                                      context.strings.onboardingTitle,
-                                      textAlign: TextAlign.center,
-                                      textScaler: TextScaler.noScaling,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontFamily: TextStyles.outfitFontFamily,
-                                        package: TextStyles.fontPackage,
-                                        fontSize: 28,
-                                        height: 30 / 28,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 24),
-
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 32,
-                                      ),
-                                      child: Text(
-                                        context.strings.onboardingOrganizeDesc,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyles.body.copyWith(
-                                          color: colorScheme.greenLight,
-                                        ),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 32),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: ButtonComponent(
-                          variant: ButtonComponentVariant.neutral,
-                          density: ButtonComponentDensity.compact,
-                          label: context.strings.createMyAccount,
-                          onTap: _navigateToSignUpPage,
-                          shouldSurfaceExecutionStates: false,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: TextButton(
-                            onPressed: _navigateToSignInPage,
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              minimumSize: const Size.fromHeight(48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            child: Text(
-                              context.strings.logInLabel,
-                              style: TextStyles.body.copyWith(
-                                color: Colors.black,
-                              ),
-                            ),
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: scheme.surface,
+      body: SafeArea(
+        child: DeveloperSettingsTapArea(
+          onSettingsChanged: () {
+            setState(() {});
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
-                        ),
-                      ),
-                      if (localSettings.showLocalGalleryModeOption) ...[
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: TextButton(
-                              onPressed: _navigateWithoutAccount,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(48),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (kDebugMode) _buildDebugLanguageButton(),
+
+                              _buildOnboardingAnimation(),
+
+                              Text(
+                                context.strings.onboardingTitle,
+                                textAlign: TextAlign.center,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontFamily: TextStyles.outfitFontFamily,
+                                  package: TextStyles.fontPackage,
+                                  fontSize: 32,
+                                  height: 36 / 32,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+
+                              const SizedBox(height: 24),
+
+                              Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 14,
+                                  horizontal: 32,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              child: Text(
-                                context.strings.continueWithoutAccount,
-                                style: TextStyles.bodyLink.copyWith(
-                                  color: Colors.white,
-                                  decorationColor: Colors.white,
+                                child: Text(
+                                  context.strings.onboardingOrganizeDesc,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyles.body.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
-                            ),
+
+                              const SizedBox(height: 32),
+                            ],
                           ),
                         ),
-                      ],
-                      const DeveloperSettingsWidget(),
-                    ],
+                      );
+                    },
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: ButtonComponent(
+                    variant: ButtonComponentVariant.primary,
+                    label: context.strings.createMyAccount,
+                    onTap: _navigateToSignUpPage,
+                    shouldSurfaceExecutionStates: false,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: _navigateToSignInPage,
+                      style: TextButton.styleFrom(
+                        backgroundColor: scheme.primaryContainer,
+                        foregroundColor: scheme.onPrimaryContainer,
+                        minimumSize: const Size.fromHeight(60),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: YoloStyle.radius(Radii.button),
+                        ),
+                      ),
+                      child: Text(
+                        context.strings.logInLabel,
+                        style: TextStyles.bodyBold.copyWith(
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (localSettings.showLocalGalleryModeOption) ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: _navigateWithoutAccount,
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.primary,
+                          minimumSize: const Size.fromHeight(56),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: YoloStyle.radius(Radii.button),
+                          ),
+                        ),
+                        child: Text(
+                          context.strings.continueWithoutAccount,
+                          style: TextStyles.bodyLink.copyWith(
+                            color: scheme.primary,
+                            decorationColor: scheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                const DeveloperSettingsWidget(),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildOnboardingAnimation() {
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.325,
-      ),
-      child: rive.RiveWidgetBuilder(
-        fileLoader: _onboardingAnimationLoader,
-        builder: (BuildContext context, rive.RiveState state) {
-          if (state is rive.RiveLoaded) {
-            return rive.RiveWidget(
-              controller: state.controller,
-              fit: rive.Fit.contain,
-            );
-          }
-          return const SizedBox.shrink();
-        },
-      ),
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 40),
+      child: YoloHero(),
     );
   }
 

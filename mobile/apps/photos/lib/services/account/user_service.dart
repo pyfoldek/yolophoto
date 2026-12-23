@@ -367,7 +367,6 @@ class UserService {
             Configuration.instance.getKeyAttributes()!,
             keyEncryptionKey: keyEncryptionKey,
           );
-          unawaited(installSourceService.autoAttributePendingSource());
         } else {
           throw Exception("unexpected response during passkey verification");
         }
@@ -663,7 +662,6 @@ class UserService {
           Configuration.instance.getKeyAttributes()!,
           keyEncryptionKey: keyEncryptionKey,
         );
-        unawaited(installSourceService.autoAttributePendingSource());
         await flagService.tryRefreshFlags();
         Configuration.instance.resetVolatilePassword();
         page = const HomeWidget();
@@ -1145,12 +1143,7 @@ class UserService {
         KeyAttributes.fromMap(responseData["keyAttributes"]),
       );
     }
-    await setShouldAskReferralSource(
-      isSignUp &&
-          _getRefSource().isEmpty &&
-          !await installSourceService.hasInstallSource(),
-    );
-    unawaited(installSourceService.autoAttributeSource(isSignUp: isSignUp));
+    await setShouldAskReferralSource(isSignUp && _getRefSource().isEmpty);
 
     // Initialize shared feed cutoff at login; feed path keeps the same fallback.
     localSettings.getOrCreateSharedPhotoFeedCutoffTime();

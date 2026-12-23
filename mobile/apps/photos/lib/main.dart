@@ -12,7 +12,6 @@ import "package:ente_lock_screen/ui/lock_screen.dart";
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:ente_ui/theme/theme_config.dart" as ente_ui;
-import 'package:flutter/foundation.dart';
 import "package:flutter/gestures.dart";
 import 'package:flutter/material.dart';
 import "package:flutter/rendering.dart";
@@ -26,7 +25,6 @@ import "package:package_info_plus/package_info_plus.dart";
 import 'package:path_provider/path_provider.dart';
 import 'package:photos/app.dart';
 import 'package:photos/core/configuration.dart';
-import 'package:photos/core/constants.dart';
 import 'package:photos/core/error-reporting/super_logging.dart';
 import 'package:photos/core/errors.dart';
 import 'package:photos/core/event_bus.dart';
@@ -69,9 +67,10 @@ import "package:photos/ui/common/offscreen_widget_tree.dart";
 import 'package:photos/ui/wallpaper/wallpaper_page.dart';
 import "package:photos/utils/bg_task_utils.dart";
 import "package:photos/utils/device_info.dart";
-import "package:photos/utils/email_util.dart";
 import "package:photos/utils/intent_util.dart";
 import "package:photos/utils/photos_crypto_api_adapter.dart";
+import 'package:photos/yolo/yolo_device.dart';
+import 'package:photos/yolo/yolo_settings.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:shared_preferences/shared_preferences.dart';
 import "package:worker_pool/worker_pool.dart";
@@ -131,14 +130,22 @@ void main() async {
       }
     });
   }
-  await rive.RiveNative.init();
   MediaKit.ensureInitialized();
 
-  final savedThemeMode = await AdaptiveTheme.getThemeMode();
-  final initialMediaExtensionAction = Platform.isAndroid
-      ? await initIntentAction()
-      : MediaExtentionAction(action: IntentAction.main);
-  await _runInForeground(savedThemeMode, initialMediaExtensionAction);
+  // None of these depend on each other or on the services started later, so
+  // they share the wait instead of queueing before the first frame.
+  final riveReady = rive.RiveNative.init();
+  final (savedThemeMode, initialMediaExtensionAction) = await (
+    AdaptiveTheme.getThemeMode(),
+    Platform.isAndroid
+        ? initIntentAction()
+        : Future.value(MediaExtentionAction(action: IntentAction.main)),
+  ).wait;
+  await _runInForeground(
+    savedThemeMode,
+    initialMediaExtensionAction,
+    riveReady,
+  );
 
   if (Platform.isAndroid) FlutterDisplayMode.setHighRefreshRate().ignore();
   SystemChrome.setSystemUIOverlayStyle(
@@ -151,9 +158,11 @@ void main() async {
 Future<void> _runInForeground(
   AdaptiveThemeMode? savedThemeMode,
   MediaExtentionAction initialMediaExtensionAction,
+  Future<void> riveReady,
 ) async {
   components.ComponentTheme.configure(app: components.ComponentApp.photos);
   return await runWithLogs(() async {
+    await YoloSettings.instance.init();
     _logger.info("Starting app in foreground");
     isProcessBg = false;
     final isPickerStartup =
@@ -169,6 +178,7 @@ Future<void> _runInForeground(
           : ForegroundStartupMode.normal,
     );
     final Locale? locale = await getLocale(noFallback: true);
+    await riveReady;
     runApp(
       AppLock(
         builder: (args) => EnteApp(
@@ -199,6 +209,7 @@ Future<void> _runInForeground(
       ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(YoloDevice.instance.start());
       unawaited(localDateTimeBackfill.scheduleIfNeeded());
     });
     if (isPickerStartup) {
@@ -208,12 +219,6 @@ Future<void> _runInForeground(
       unawaited(SemanticSearchService.instance.init());
       unawaited(MemoryLaneService.instance.init());
       unawaited(MemoryMusicService.instance.prepare());
-      unawaited(
-        Future.delayed(
-          const Duration(seconds: 5),
-          installSourceService.autoAttributePendingSource,
-        ),
-      );
     });
     unawaited(_scheduleFGSync('appStart in FG'));
   });
@@ -366,8 +371,6 @@ Future<void> _runMinimally(
     await NotificationService.instance.initializeForBackground();
 
     if (shouldStop?.call() ?? false) return;
-    _logger.info("[BG TASK] update notification");
-    updateService.showUpdateNotification().ignore();
     _logger.info("[BG TASK] sync starting");
     await _sync('bgTaskActiveProcess');
     _logger.info("[BG TASK] sync completed");
@@ -450,7 +453,7 @@ Future<void> _init(
   ForegroundStartupMode startupMode = ForegroundStartupMode.normal,
 }) async {
   try {
-    await initializeDateFormatting();
+    final dateFormattingReady = initializeDateFormatting();
     bool initComplete = false;
     final isPickerStartup =
         !isBackground && startupMode == ForegroundStartupMode.picker;
@@ -458,11 +461,6 @@ Future<void> _init(
     Future.delayed(const Duration(seconds: 15), () {
       if (!initComplete && !isBackground) {
         _logger.severe("Stuck on splash screen for >= 15 seconds");
-        triggerSendLogs(
-          "support@ente.com",
-          "Stuck on splash screen for >= 15 seconds on ${Platform.operatingSystem}",
-          null,
-        );
       }
     });
     if (!isBackground) _heartBeatOnInit(0);
@@ -470,8 +468,11 @@ Future<void> _init(
     await _ensureRustInitialized(
       via: isBackground ? 'background:$via' : 'foreground:$via',
     );
-    final SharedPreferences preferences = await SharedPreferences.getInstance();
-    final PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    await dateFormattingReady;
+    final (preferences, packageInfo) = await (
+      SharedPreferences.getInstance(),
+      PackageInfo.fromPlatform(),
+    ).wait;
     await _logFGHeartBeatInfo(preferences);
     _logger.info("_logFGHeartBeatInfo done $tlog");
     unawaited(_scheduleHeartBeat(preferences, isBackground));
@@ -517,8 +518,8 @@ Future<void> _init(
     registerCryptoApi(const PhotosCryptoApiAdapter());
     await LockScreenSettings.instance.init(
       Configuration.instance,
-      appLogoAsset: 'assets/ente-branding.svg',
-      appLogoHeight: 18,
+      appLogoAsset: 'assets/launcher_icon/yolo-mark.svg',
+      appLogoHeight: 36,
     );
     AccountSettings.instance.init(host: Configuration.instance);
 
@@ -705,19 +706,12 @@ Future<void> _sync(String caller) async {
   }
 }
 
-Future runWithLogs(
-  Function() function, {
-  String prefix = "",
-  Duration? sentryInitTimeout,
-}) async {
+Future runWithLogs(Function() function, {String prefix = ""}) async {
   await SuperLogging.main(
     LogConfig(
       body: function,
       logDirPath: (await getApplicationSupportDirectory()).path + "/logs",
       maxLogFiles: 5,
-      sentryDsn: kDebugMode ? sentryDebugDSN : sentryDSN,
-      tunnel: sentryTunnel,
-      sentryInitTimeout: sentryInitTimeout,
       enableInDebugMode: true,
       prefix: prefix,
     ),

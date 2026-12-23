@@ -3,7 +3,6 @@
 
     <!-- Strips MainActivity's launcher entry; see independent/AndroidManifest.xml. -->
     <application>
-        <meta-data android:name="io.sentry.dsn" tools:node="remove"/>
         <meta-data
             android:name="io.sentry.auto-init"
             android:value="false"

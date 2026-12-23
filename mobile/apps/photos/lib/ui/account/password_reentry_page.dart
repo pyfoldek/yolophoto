@@ -105,7 +105,6 @@ class _PasswordReentryPageState extends State<PasswordReentryPage> {
             ? widget.keyEncryptionKey
             : null,
       );
-      unawaited(installSourceService.autoAttributePendingSource());
       _registerSRPForExistingUsers(loginKey).ignore();
     } on AccountsError_KeyDerivation catch (e, s) {
       _logger.severe("Password verification failed", e, s);

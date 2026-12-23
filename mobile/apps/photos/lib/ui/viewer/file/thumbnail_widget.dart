@@ -29,6 +29,7 @@ import 'package:photos/ui/viewer/gallery/component/group/type.dart';
 import 'package:photos/ui/viewer/gallery/state/gallery_context_state.dart';
 import 'package:photos/ui/viewer/gallery/state/selection_state.dart';
 import "package:photos/utils/avatar_util.dart";
+import "package:photos/yolo/yolo_settings.dart";
 
 class ThumbnailWidget extends StatefulWidget {
   final EnteFile file;
@@ -193,7 +194,10 @@ class _ThumbnailWidgetState extends State<ThumbnailWidget> {
     Widget? image;
     if (_imageProvider != null) {
       image = Image(
-        image: _imageProvider!,
+        image: YoloSettings.instance.modestMode
+            ? _blurred(_imageProvider!)
+            : _imageProvider!,
+        filterQuality: FilterQuality.medium,
         fit: widget.fit,
         alignment: widget.alignment,
         gaplessPlayback:
@@ -306,6 +310,13 @@ class _ThumbnailWidgetState extends State<ThumbnailWidget> {
       children: viewChildren,
     );
   }
+
+  /// A handful of pixels stretched over the tile looks like a soft blur and
+  /// costs nothing to draw.
+  ImageProvider _blurred(ImageProvider provider) => ResizeImage(
+    provider is ResizeImage ? provider.imageProvider : provider,
+    width: 7,
+  );
 
   void _loadLocalImage(BuildContext context) {
     if (!_hasLoadedThumbnail &&

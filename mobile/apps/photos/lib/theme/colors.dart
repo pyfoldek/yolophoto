@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:ente_components/theme/yolo_style.dart';
 import 'package:flutter/material.dart';
 
 class EnteColorScheme {
@@ -142,109 +141,87 @@ class EnteColorScheme {
   });
 }
 
-const EnteColorScheme lightScheme = EnteColorScheme(
-  backgroundColorLight,
-  backgroundElevatedLight,
-  backgroundElevated2Light,
-  backdropBaseLight,
-  backdropMutedLight,
-  backdropFaintLight,
-  textBaseLight,
-  textMutedLight,
-  textFaintLight,
-  blurTextBaseLight,
-  fillBaseLight,
-  fillBasePressedLight,
-  fillStrongLight,
-  fillMutedLight,
-  fillFaintLight,
-  fillFaintPressedLight,
-  fillBaseGreyLight,
-  strokeBaseLight,
-  strokeMutedLight,
-  strokeFaintLight,
-  strokeFainterLight,
-  blurStrokeBaseLight,
-  blurStrokeFaintLight,
-  blurStrokePressedLight,
-  tabIconLight,
-  menuItemIconStrokeLight,
-  fillLight,
-  fillDarkLight,
-  fillDarkerLight,
-  fillDarkestLight,
-  fillReverseLight,
-  contentLight,
-  contentDarkLight,
-  contentDarkerLight,
-  contentLightLight,
-  contentLighterLight,
-  contentLightestLight,
-  contentReverseLight,
-  strokeLight,
-  strokeDarkLight,
-  green,
-  greenDark,
-  greenDarker,
-  greenLightLight,
-  greenStrokeLight,
-  red,
-  redDark,
-  redDarker,
-  redLightLight,
-);
+EnteColorScheme get lightScheme => _schemeFor(Brightness.light);
 
-const EnteColorScheme darkScheme = EnteColorScheme(
-  backgroundColorDark,
-  backgroundElevatedDark,
-  backgroundElevated2Dark,
-  backdropBaseDark,
-  backdropMutedDark,
-  backdropFaintDark,
-  textBaseDark,
-  textMutedDark,
-  textFaintDark,
-  blurTextBaseDark,
-  fillBaseDark,
-  fillBasePressedDark,
-  fillStrongDark,
-  fillMutedDark,
-  fillFaintDark,
-  fillFaintPressedDark,
-  fillBaseGreyDark,
-  strokeBaseDark,
-  strokeMutedDark,
-  strokeFaintDark,
-  strokeFainterDark,
-  blurStrokeBaseDark,
-  blurStrokeFaintDark,
-  blurStrokePressedDark,
-  tabIconDark,
-  menuItemIconStrokeDark,
-  fillDark,
-  fillDarkDark,
-  fillDarkerDark,
-  fillDarkestDark,
-  fillReverseDark,
-  contentDark,
-  contentDarkDark,
-  contentDarkerDark,
-  contentLightDark,
-  contentLighterDark,
-  contentLightestDark,
-  contentReverseDark,
-  strokeDark,
-  strokeDarkDark,
-  green,
-  greenDark,
-  greenDarker,
-  greenLightDark,
-  greenStrokeDark,
-  red,
-  redDark,
-  redDarker,
-  redLightDark,
-);
+EnteColorScheme get darkScheme => _schemeFor(Brightness.dark);
+
+final Map<Brightness, EnteColorScheme> _schemes = {};
+int _schemesRevision = -1;
+
+EnteColorScheme _schemeFor(Brightness brightness) {
+  final style = YoloStyle.instance;
+  if (_schemesRevision != style.revision) {
+    _schemes.clear();
+    _schemesRevision = style.revision;
+  }
+  return _schemes[brightness] ??= _buildScheme(style.scheme(brightness));
+}
+
+EnteColorScheme _buildScheme(ColorScheme s) {
+  final dark = s.brightness == Brightness.dark;
+  Color press(Color color, double amount) =>
+      Color.lerp(color, s.onSurface, amount)!;
+  final ink = s.onSurface;
+  return EnteColorScheme(
+    s.surface,
+    s.surfaceContainer,
+    s.surfaceContainerHigh,
+    s.surface.withValues(alpha: 0.92),
+    s.surface.withValues(alpha: 0.7),
+    s.surface.withValues(alpha: 0.25),
+    ink,
+    s.onSurfaceVariant,
+    s.outline,
+    ink.withValues(alpha: dark ? 0.95 : 0.65),
+    ink,
+    ink.withValues(alpha: 0.88),
+    ink.withValues(alpha: dark ? 0.32 : 0.24),
+    ink.withValues(alpha: dark ? 0.16 : 0.12),
+    s.surfaceContainerHigh,
+    s.surfaceContainerHighest,
+    s.surfaceContainerHighest,
+    ink,
+    s.outlineVariant,
+    s.outlineVariant.withValues(alpha: 0.6),
+    s.outlineVariant.withValues(alpha: 0.3),
+    ink.withValues(alpha: dark ? 0.9 : 0.65),
+    ink.withValues(alpha: 0.08),
+    ink.withValues(alpha: 0.5),
+    s.onSurfaceVariant,
+    s.outlineVariant,
+    s.surfaceContainer,
+    s.surfaceContainerHigh,
+    s.surfaceContainerHighest,
+    press(s.surfaceContainerHighest, 0.1),
+    s.inverseSurface,
+    ink,
+    press(s.onSurfaceVariant, 0.6),
+    press(s.onSurfaceVariant, 0.3),
+    s.onSurfaceVariant,
+    s.outline,
+    s.outlineVariant,
+    s.onInverseSurface,
+    s.outlineVariant.withValues(alpha: 0.6),
+    s.outlineVariant,
+    s.primary,
+    press(s.primary, 0.1),
+    press(s.primary, 0.18),
+    s.primaryContainer,
+    s.primary.withValues(alpha: 0.4),
+    s.error,
+    press(s.error, 0.1),
+    press(s.error, 0.18),
+    s.errorContainer,
+    primary700: s.primary,
+    primary500: s.primary,
+    primary400: press(s.primary, 0.1),
+    primary300: press(s.primary, 0.18),
+    warning800: press(s.error, 0.18),
+    warning700: s.error,
+    warning500: s.error,
+    warning400: press(s.error, 0.1),
+  );
+}
 
 const Color backgroundColorLight = Color.fromRGBO(244, 244, 244, 1);
 const Color backgroundColorDark = Color.fromRGBO(22, 22, 22, 1);

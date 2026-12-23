@@ -27,6 +27,7 @@ import "package:photos/ui/viewer/search_tab/magic_section.dart";
 import "package:photos/ui/viewer/search_tab/people_section.dart";
 import "package:photos/ui/viewer/search_tab/search_tab_horizontal_scroll.dart";
 import "package:photos/ui/viewer/search_tab/search_tab_preview_limits.dart";
+import "package:photos/yolo/ui/yolo_tools_section.dart";
 
 class SearchTab extends StatefulWidget {
   const SearchTab({
@@ -271,6 +272,7 @@ class _AllSearchSectionsState extends State<AllSearchSections> {
               resultsBySection[SectionType.face]!.isNotEmpty;
           final sectionWidgets = [
             const RewindSearchTicket(),
+            const YoloToolsSection(),
             hasSurfacedFaces
                 ? const SizedBox.shrink()
                 : Padding(

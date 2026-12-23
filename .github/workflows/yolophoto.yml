@@ -1,0 +1,84 @@
+name: YoloPhoto
+
+on:
+    push:
+        branches: [yolo]
+        paths-ignore: ["**.md"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: yolophoto-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    apk:
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: "17"
+
+            - uses: ./.github/actions/setup-flutter
+
+            - name: Free disk space
+              run: sudo rm -rf /usr/share/dotnet
+
+            - run: flutter pub get
+              working-directory: mobile/apps/photos
+
+            - run: cargo codegen frb photos
+              working-directory: rust
+
+            # Only this step sees the signing key.
+            - name: Build the signed APK
+              working-directory: mobile/apps/photos
+              env:
+                  KEYSTORE: ${{ secrets.YOLO_KEYSTORE }}
+                  SIGNING_KEY_ALIAS: ${{ secrets.YOLO_KEY_ALIAS }}
+                  SIGNING_KEY_PASSWORD: ${{ secrets.YOLO_KEY_PASSWORD }}
+                  SIGNING_STORE_PASSWORD: ${{ secrets.YOLO_STORE_PASSWORD }}
+                  SIGNING_KEY_PATH: ${{ runner.temp }}/yolophoto.keystore
+              run: |
+                  set -euo pipefail
+                  trap 'rm -f "$SIGNING_KEY_PATH"' EXIT
+                  printf '%s' "$KEYSTORE" | base64 -d > "$SIGNING_KEY_PATH"
+                  flutter build apk --release --flavor yolo --dart-define=cronetHttpNoPlay=true --target-platform android-arm64
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: YoloPhoto-arm64
+                  path: mobile/apps/photos/build/app/outputs/flutter-apk/app-yolo-release.apk
+                  if-no-files-found: error
+
+    test:
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-flutter
+            - run: flutter pub get
+              working-directory: mobile/apps/photos
+            - run: cargo codegen frb photos
+              working-directory: rust
+            - run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+              working-directory: mobile/apps/photos
+            - run: cargo build -p ente-photos-frb --features flutter
+              working-directory: rust
+            - run: flutter test --no-pub
+              working-directory: mobile/apps/photos
+              env:
+                  ENTE_PHOTOS_FRB_LIBRARY: ${{ github.workspace }}/rust/target/debug/libente_photos_frb.so
+            - run: flutter test --no-pub
+              if: always()
+              working-directory: mobile/packages/ente_components

@@ -117,17 +117,20 @@ class EnteTextTheme {
   });
 }
 
-EnteTextTheme lightTextTheme = _buildEnteTextStyle(
-  textBaseLight,
-  textMutedLight,
-  textFaintLight,
-);
+EnteTextTheme get lightTextTheme => _textThemeFor(lightScheme);
 
-EnteTextTheme darkTextTheme = _buildEnteTextStyle(
-  textBaseDark,
-  textMutedDark,
-  textFaintDark,
-);
+EnteTextTheme get darkTextTheme => _textThemeFor(darkScheme);
+
+// Schemes are cached per palette, so text themes can follow their identity.
+final Expando<EnteTextTheme> _textThemes = Expando();
+
+EnteTextTheme _textThemeFor(EnteColorScheme scheme) {
+  return _textThemes[scheme] ??= _buildEnteTextStyle(
+    scheme.textBase,
+    scheme.textMuted,
+    scheme.textFaint,
+  );
+}
 
 EnteTextTheme _buildEnteTextStyle(
   Color color,

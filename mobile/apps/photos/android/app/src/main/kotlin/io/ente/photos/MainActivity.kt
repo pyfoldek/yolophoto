@@ -4,10 +4,34 @@ import android.content.Intent
 import android.os.Bundle
 import io.ente.background.BackgroundManagerPlugin
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
 import java.io.FileDescriptor
 import java.io.PrintWriter
 
 class MainActivity : FlutterFragmentActivity() {
+    private var yoloDevice: YoloDevice? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        yoloDevice = YoloDevice(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        yoloDevice?.dispose()
+        yoloDevice = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        yoloDevice?.onResume()
+    }
+
+    override fun onPause() {
+        yoloDevice?.onPause()
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         BackgroundManagerPlugin.onForeground()
         super.onCreate(savedInstanceState)

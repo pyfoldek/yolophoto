@@ -14,6 +14,7 @@ import 'package:photos/module/metadata/exif.dart';
 import 'package:photos/module/metadata/filename.dart';
 import 'package:photos/module/metadata/local_file.dart';
 import 'package:photos/utils/dialog_util.dart';
+import 'package:photos/yolo/clean_share.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:share_plus/share_plus.dart';
 import "package:uuid/uuid.dart";
@@ -55,7 +56,6 @@ Future<void> share(
       );
     }
     final paths = await Future.wait(pathFutures);
-    await dialog.hide();
     final resolvedPaths = <String>[];
     for (var i = 0; i < paths.length; i++) {
       final path = paths[i];
@@ -69,14 +69,19 @@ Future<void> share(
       resolvedPaths.add(path);
     }
     if (resolvedPaths.isEmpty) {
+      await dialog.hide();
       _logger.severe(
         "share aborted: unable to resolve any files "
         "(requested: ${files.length}, remoteOnly: $remoteOnlyFileCount)",
       );
       throw ArgumentError("No files resolved for system share");
     }
-    final xFiles = resolvedPaths.map((path) => XFile(path)).toList();
+    final cleaned = await cleanForSharing(resolvedPaths);
+    await dialog.hide();
     if (!context.mounted) return;
+    final sharedPaths = await resolveUncleanFiles(context, cleaned);
+    if (sharedPaths == null || !context.mounted) return;
+    final xFiles = sharedPaths.map((path) => XFile(path)).toList();
     await SharePlus.instance.share(
       ShareParams(
         files: xFiles,
@@ -195,7 +200,7 @@ Future<List<EnteFile>> convertIncomingSharedMediaToFile(
               "/" +
               sharedLocalId,
         );
-        if (media.path.contains("io.ente.photos")) {
+        if (media.path.contains("org.pyfold.yolophoto")) {
           _logger.info("delete original file in path ${ioFile.path}");
           ioFile.deleteSync();
         }
