@@ -153,7 +153,7 @@ Future<void> _pump(
   String name = "Ashil",
   String language = "en",
   String word = "now",
-  double width = 320,
+  double width = 400,
   double scale = 1,
   bool reduceMotion = false,
 }) async {

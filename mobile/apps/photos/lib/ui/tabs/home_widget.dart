@@ -1035,7 +1035,7 @@ class _HomeWidgetState extends State<HomeWidget> {
                               _shouldShowPermissionWidget();
                           return AppBar(
                             backgroundColor: isOnLandingPage
-                                ? colorScheme.greenBase
+                                ? Theme.of(context).colorScheme.surface
                                 : isSearchResults
                                 ? resultsBackground
                                 : isOnOnlineGrantPermissionScreen

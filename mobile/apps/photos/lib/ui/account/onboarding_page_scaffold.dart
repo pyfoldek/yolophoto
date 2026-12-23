@@ -5,45 +5,32 @@ import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:flutter_svg/flutter_svg.dart";
 import "package:photos/ui/settings/developer_settings_tap_area.dart";
-import "package:rive/rive.dart" as rive;
+import "package:photos/yolo/ui/yolo_hero.dart";
 
 enum OnboardingIllustration {
-  login("assets/onboarding_login.riv", 0.535, -30.8, 3.9),
-  email("assets/onboarding_email.riv", 0.533, -25.8, 13.5),
-  password("assets/onboarding_password.riv", 0.5289, -36.2, -2.1),
-  forgotPassword("assets/onboarding_forgot_password.riv", 0.5294, -28.5, -6.1),
-  key("assets/onboarding_key.riv", 0.5325, -31, 6.7),
-  recoveryKey("assets/onboarding_key.riv", 0.4714, -29.4, -4.6),
-  pricing("assets/onboarding_pricing.riv", 0.535, -20.8, 7.9),
-  permission(
-    "assets/onboarding_permission.riv",
-    1,
-    69,
-    0,
-    artboardWidth: 375,
-    artboardHeight: 315,
-    bindsViewModel: false,
-  );
+  login(0.535, -30.8, 3.9),
+  email(0.533, -25.8, 13.5),
+  password(0.5289, -36.2, -2.1),
+  forgotPassword(0.5294, -28.5, -6.1),
+  key(0.5325, -31, 6.7),
+  recoveryKey(0.4714, -29.4, -4.6),
+  pricing(0.535, -20.8, 7.9),
+  permission(1, 69, 0, artboardWidth: 375, artboardHeight: 315);
 
   const OnboardingIllustration(
-    this.asset,
     this.scale,
     this.topOffset,
     this.centerOffset, {
     this.artboardWidth = 500,
     this.artboardHeight = 509,
-    this.bindsViewModel = true,
   });
 
-  final String asset;
   final double scale;
   final double topOffset;
   final double centerOffset;
   final double artboardWidth;
   final double artboardHeight;
-  final bool bindsViewModel;
 
   double get width => artboardWidth * scale;
   double get height => artboardHeight * scale;
@@ -123,13 +110,6 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
   static const double _footerSpacing = Spacing.lg;
   static const double _footerInset = Spacing.xxl;
 
-  rive.FileLoader? _fileLoader;
-  late final Widget _illustrationWidget;
-  rive.ViewModelInstance? _viewModel;
-  String? _latestTrigger;
-  Timer? _deferredTrigger;
-  DateTime _entryCompletesAt = DateTime.now();
-  DateTime? _illustrationPausedAt;
   ModalRoute<dynamic>? _route;
   ValueNotifier<bool>? _userGestureInProgress;
   final _titleKey = GlobalKey();
@@ -172,56 +152,18 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
   }
 
   // Wait for entry to finish; interrupting it can freeze the pose.
-  void trigger(String name) {
-    _latestTrigger = name;
-    if (_viewModel == null || _illustrationPausedAt != null) {
-      return;
-    }
-    _deferredTrigger?.cancel();
-    final remaining = _entryCompletesAt.difference(DateTime.now());
-    if (remaining <= Duration.zero) {
-      _trigger(name);
-      return;
-    }
-    _deferredTrigger = Timer(remaining, () {
-      if (mounted) _trigger(name);
-    });
-  }
+  /// Pages announce moments here; the still picture has nothing to play.
+  void trigger(String name) {}
 
   @override
   void initState() {
     super.initState();
-    _fileLoader = _loadIllustration();
-    _illustrationWidget = _buildIllustration();
     _scheduleContentMeasurement();
-  }
-
-  // Keep onboarding usable when the native Rive runtime is unavailable.
-  rive.FileLoader? _loadIllustration() {
-    try {
-      return rive.FileLoader.fromAsset(
-        widget.illustration.asset,
-        riveFactory: rive.Factory.flutter,
-      );
-    } catch (_) {
-      return null;
-    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!TickerMode.valuesOf(context).enabled) {
-      _illustrationPausedAt ??= DateTime.now();
-      _deferredTrigger?.cancel();
-    } else if (_illustrationPausedAt != null) {
-      _entryCompletesAt = _entryCompletesAt.add(
-        DateTime.now().difference(_illustrationPausedAt!),
-      );
-      _illustrationPausedAt = null;
-      final latest = _latestTrigger;
-      if (latest != null) trigger(latest);
-    }
     final route = ModalRoute.of(context);
     if (route != _route) {
       _route?.animation?.removeStatusListener(_onRouteAnimationStatus);
@@ -244,9 +186,6 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
       _onSecondaryAnimationStatus,
     );
     _userGestureInProgress?.removeListener(_onUserGestureChanged);
-    _deferredTrigger?.cancel();
-    _viewModel = null;
-    _fileLoader?.dispose();
     super.dispose();
   }
 
@@ -296,36 +235,6 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
         input.bringIntoView(input.textEditingValue.selection.extent);
       }
     });
-  }
-
-  void _onLoaded(rive.RiveLoaded state) {
-    _viewModel = state.viewModelInstance;
-    final artboard = state.controller.artboard;
-    for (var i = 0; i < artboard.animationCount(); i++) {
-      final animation = artboard.animationAt(i);
-      if (animation.name.toLowerCase() == "entry") {
-        _entryDuration = Duration(
-          milliseconds: (animation.duration * 1000).round(),
-        );
-      }
-      animation.dispose();
-    }
-    _playEntry();
-    final latest = _latestTrigger;
-    if (latest != null) trigger(latest);
-  }
-
-  Duration _entryDuration = const Duration(seconds: 5);
-
-  void _playEntry() {
-    _entryCompletesAt = (_illustrationPausedAt ?? DateTime.now()).add(
-      _entryDuration,
-    );
-    _trigger("entry");
-  }
-
-  void _trigger(String name) {
-    _viewModel?.trigger(name)?.trigger();
   }
 
   void _onHeaderAnimationEnd() {
@@ -522,7 +431,7 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
           children: [
             Positioned.fill(
               bottom: -_cardRadius,
-              child: _OnboardingBackdrop(color: colors.green),
+              child: ColoredBox(color: colors.green),
             ),
             if (hasHeaderBar)
               Positioned(
@@ -549,62 +458,39 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
                   ],
                 ),
               ),
-            if (_fileLoader != null)
-              Positioned(
-                top: mediaQuery.padding.top + illustrationTop,
-                left: 0,
-                right: 0,
-                height: illustration.height,
-                child: IgnorePointer(
-                  child: Visibility(
-                    visible: isIllustrationVisible,
-                    maintainState: true,
-                    child: OverflowBox(
-                      alignment: Alignment.topCenter,
-                      minWidth: 0,
-                      maxWidth: double.infinity,
-                      minHeight: 0,
-                      child: Transform.translate(
-                        offset: Offset(illustration.centerOffset * artScale, 0),
-                        child: Transform.scale(
-                          scale: artScale,
-                          alignment: Alignment.topCenter,
-                          child: _illustrationWidget,
+            Positioned(
+              top: mediaQuery.padding.top + illustrationTop,
+              left: 0,
+              right: 0,
+              height: illustration.height,
+              child: IgnorePointer(
+                child: Visibility(
+                  visible: isIllustrationVisible,
+                  maintainState: true,
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    minWidth: 0,
+                    maxWidth: double.infinity,
+                    minHeight: 0,
+                    child: Transform.translate(
+                      offset: Offset(illustration.centerOffset * artScale, 0),
+                      child: Transform.scale(
+                        scale: artScale,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: illustration.width,
+                          height: illustration.height,
+                          child: const FittedBox(child: YoloHero()),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
           ],
         );
       },
-    );
-  }
-
-  Widget _buildIllustration() {
-    if (_fileLoader == null) return const SizedBox.shrink();
-    return RepaintBoundary(
-      child: SizedBox(
-        width: widget.illustration.width,
-        height: widget.illustration.height,
-        child: rive.RiveWidgetBuilder(
-          fileLoader: _fileLoader!,
-          dataBind: widget.illustration.bindsViewModel
-              ? rive.DataBind.auto()
-              : null,
-          onLoaded: _onLoaded,
-          builder: (context, state) {
-            if (state is rive.RiveLoaded) {
-              return rive.RiveWidget(
-                controller: state.controller,
-                fit: rive.Fit.contain,
-              );
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
     );
   }
 
@@ -870,98 +756,5 @@ class OnboardingAccountPrompt extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _OnboardingBackdrop extends StatefulWidget {
-  const _OnboardingBackdrop({required this.color});
-
-  final Color color;
-
-  @override
-  State<_OnboardingBackdrop> createState() => _OnboardingBackdropState();
-}
-
-class _OnboardingBackdropState extends State<_OnboardingBackdrop> {
-  static Future<PictureInfo?>? _texture;
-
-  PictureInfo? _picture;
-
-  @override
-  void initState() {
-    super.initState();
-    _texture ??= _loadTexture();
-    unawaited(
-      _texture!.then((picture) {
-        if (mounted && picture != null) setState(() => _picture = picture);
-      }),
-    );
-  }
-
-  static Future<PictureInfo?> _loadTexture() async {
-    try {
-      return await vg.loadPicture(
-        const SvgAssetLoader("assets/onboarding_doodle.svg"),
-        null,
-      );
-    } catch (e) {
-      return null;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: ClipRect(
-        child: CustomPaint(
-          isComplex: true,
-          painter: _OnboardingBackdropPainter(
-            color: widget.color,
-            texture: _picture,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OnboardingBackdropPainter extends CustomPainter {
-  const _OnboardingBackdropPainter({required this.color, this.texture});
-
-  static const double textureWidth = 670;
-  static const double textureHeight = 1006;
-  static const double textureLeft = -90;
-  static const double textureOpacity = 0.38 * 0.4;
-
-  final Color color;
-  final PictureInfo? texture;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
-    final texture = this.texture;
-    if (texture == null) return;
-    const textureBounds = Rect.fromLTWH(
-      textureLeft,
-      0,
-      textureWidth,
-      textureHeight,
-    );
-    canvas.saveLayer(
-      textureBounds.intersect(Offset.zero & size),
-      Paint()
-        ..blendMode = BlendMode.softLight
-        ..color = Colors.white.withValues(alpha: textureOpacity),
-    );
-    canvas.drawRect(textureBounds, Paint()..color = Colors.black);
-    canvas.translate(textureLeft, 0);
-    canvas.scale(textureWidth / texture.size.width);
-    canvas.drawPicture(texture.picture);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_OnboardingBackdropPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.texture != texture;
   }
 }

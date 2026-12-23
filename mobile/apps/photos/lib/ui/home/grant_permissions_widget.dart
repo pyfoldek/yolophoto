@@ -26,7 +26,7 @@ import "package:photos/ui/components/alert_bottom_sheet.dart";
 import "package:photos/ui/components/buttons/button_widget_v2.dart";
 import "package:photos/ui/notification/toast.dart";
 import "package:photos/utils/dialog_util.dart";
-import "package:rive/rive.dart" as rive;
+import "package:photos/yolo/ui/yolo_hero.dart";
 import "package:styled_text/styled_text.dart";
 
 class GrantPermissionsWidget extends StatefulWidget {
@@ -46,7 +46,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
     const Duration(milliseconds: 500),
     leading: true,
   );
-  late final rive.FileLoader _permissionsAnimationLoader;
 
   static const double _logoWidth = 50;
   static const double _offlineHeaderHeight = 340;
@@ -64,10 +63,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   @override
   void initState() {
     super.initState();
-    _permissionsAnimationLoader = rive.FileLoader.fromAsset(
-      "assets/home_tab.riv",
-      riveFactory: rive.Factory.flutter,
-    );
     WidgetsBinding.instance.addObserver(this);
     unawaited(_enterLocalGalleryIfPermitted());
   }
@@ -75,7 +70,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _permissionsAnimationLoader.dispose();
     _onlyNewActionDebouncer.cancelDebounceTimer();
     super.dispose();
   }
@@ -213,7 +207,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
           SizedBox(
             width: 155,
             height: 168,
-            child: _buildPermissionsAnimation(),
+            child: const FittedBox(child: YoloHero()),
           ),
           const SizedBox(height: Spacing.xl),
           Text(
@@ -229,21 +223,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPermissionsAnimation() {
-    return rive.RiveWidgetBuilder(
-      fileLoader: _permissionsAnimationLoader,
-      builder: (BuildContext context, rive.RiveState state) {
-        if (state is rive.RiveLoaded) {
-          return rive.RiveWidget(
-            controller: state.controller,
-            fit: rive.Fit.contain,
-          );
-        }
-        return const SizedBox.shrink();
-      },
     );
   }
 

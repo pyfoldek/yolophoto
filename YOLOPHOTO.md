@@ -26,3 +26,4 @@
    `storeFile`, `storePassword`, `keyAlias`, `keyPassword`
 3. `cd mobile/apps/photos && flutter pub get`
 4. `flutter build apk --release --flavor yolo --dart-define=cronetHttpNoPlay=true --target-platform android-arm64`
+   Свой сервер задаётся ключом `--dart-define=endpoint=https://адрес`, без него используется сервер Ente.

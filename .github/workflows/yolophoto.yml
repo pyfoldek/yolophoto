@@ -48,6 +48,8 @@ jobs:
             - name: Build the signed APK
               working-directory: mobile/apps/photos
               env:
+                  # The Ente-compatible server the app talks to by default.
+                  ENDPOINT: ${{ secrets.YOLO_ENDPOINT || 'https://api.ente.com' }}
                   KEYSTORE: ${{ secrets.YOLO_KEYSTORE }}
                   SIGNING_KEY_ALIAS: ${{ secrets.YOLO_KEY_ALIAS }}
                   SIGNING_KEY_PASSWORD: ${{ secrets.YOLO_KEY_PASSWORD }}
@@ -57,7 +59,7 @@ jobs:
                   set -euo pipefail
                   trap 'rm -f "$SIGNING_KEY_PATH"' EXIT
                   printf '%s' "$KEYSTORE" | base64 -d > "$SIGNING_KEY_PATH"
-                  flutter build apk --release --flavor yolo --dart-define=cronetHttpNoPlay=true --target-platform android-arm64
+                  flutter build apk --release --flavor yolo --dart-define=cronetHttpNoPlay=true --dart-define=endpoint="$ENDPOINT" --target-platform android-arm64
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
