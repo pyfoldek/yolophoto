@@ -33,6 +33,17 @@ class _StyleSettingsPageState extends State<StyleSettingsPage> {
       title: _t("Стиль", "Style"),
       children: [
         _Preview(cornerScale: _corner, tileRadius: _tileRadius, gap: _tileGap),
+        _title(_t("Дизайн", "Design")),
+        _card([
+          _chips(
+            const [false, true],
+            _style.material,
+            (material) => material ? "Material" : _t("Новый", "New"),
+            (material) {
+              _settings.setStyle(material: material);
+            },
+          ),
+        ]),
         _title(_t("Цвет", "Colour")),
         _card([
           Wrap(

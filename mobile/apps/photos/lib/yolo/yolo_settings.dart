@@ -33,6 +33,7 @@ class YoloSettings extends ChangeNotifier {
       amoled: prefs.getBool("${_prefix}amoled"),
       cornerScale: prefs.getDouble("${_prefix}cornerScale"),
       density: prefs.getInt("${_prefix}density"),
+      material: prefs.getBool("${_prefix}material"),
     );
   }
 
@@ -42,6 +43,7 @@ class YoloSettings extends ChangeNotifier {
     bool? amoled,
     double? cornerScale,
     int? density,
+    bool? material,
   }) async {
     final style = YoloStyle.instance;
     style.update(
@@ -50,6 +52,7 @@ class YoloSettings extends ChangeNotifier {
       amoled: amoled,
       cornerScale: cornerScale,
       density: density,
+      material: material,
     );
     final prefs = _prefs;
     if (prefs == null) return;
@@ -59,6 +62,7 @@ class YoloSettings extends ChangeNotifier {
       prefs.setBool("${_prefix}amoled", style.amoled),
       prefs.setDouble("${_prefix}cornerScale", style.cornerScale),
       prefs.setInt("${_prefix}density", style.density),
+      prefs.setBool("${_prefix}material", style.material),
     ]);
   }
 

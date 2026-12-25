@@ -51,7 +51,7 @@ ThemeData _buildTheme(YoloStyle style, Brightness brightness) {
         borderRadius: YoloStyle.radius(22),
         side: line,
       ),
-      elevation: 0,
+      elevation: style.material ? 3 : 0,
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: s.surface,

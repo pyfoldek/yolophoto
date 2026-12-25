@@ -26,14 +26,14 @@ const TextStyle h3 = TextStyle(
   fontWeight: _regularWeight,
   fontFamily: _fontFamily,
 );
-const TextStyle h4 = component.TextStyles.h1Bold;
-const TextStyle large = component.TextStyles.h2;
+TextStyle get h4 => component.TextStyles.h1Bold;
+TextStyle get large => component.TextStyles.h2;
 const TextStyle body = component.TextStyles.large;
 const TextStyle small = component.TextStyles.body;
 const TextStyle mini = component.TextStyles.mini;
 const TextStyle tiny = component.TextStyles.tiny;
 
-const TextStyle _h4Bold = component.TextStyles.h1;
+TextStyle get _h4Bold => component.TextStyles.h1;
 const TextStyle _smallBold = component.TextStyles.bodyBold;
 
 class EnteTextTheme {
