@@ -25,7 +25,11 @@ ThemeData _themeFor(Brightness brightness) {
 
 ThemeData _buildTheme(YoloStyle style, Brightness brightness) {
   final s = style.scheme(brightness);
-  final rounded = RoundedRectangleBorder(borderRadius: YoloStyle.radius(28));
+  final line = YoloStyle.line(brightness);
+  final rounded = RoundedRectangleBorder(
+    borderRadius: YoloStyle.radius(28),
+    side: line,
+  );
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Inter',
@@ -43,8 +47,11 @@ ThemeData _buildTheme(YoloStyle style, Brightness brightness) {
     popupMenuTheme: PopupMenuThemeData(
       color: s.surfaceContainerHigh,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: YoloStyle.radius(22)),
-      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: YoloStyle.radius(22),
+        side: line,
+      ),
+      elevation: 0,
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: s.surface,
@@ -73,7 +80,10 @@ ThemeData _buildTheme(YoloStyle style, Brightness brightness) {
         fontSize: 16,
         fontWeight: FontWeight.w500,
       ),
-      shape: RoundedRectangleBorder(borderRadius: YoloStyle.radius(32)),
+      shape: RoundedRectangleBorder(
+        borderRadius: YoloStyle.radius(32),
+        side: line,
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: s.surfaceContainerLow,
@@ -82,6 +92,7 @@ ThemeData _buildTheme(YoloStyle style, Brightness brightness) {
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(YoloStyle.corner(36)),
         ),
+        side: line,
       ),
     ),
     snackBarTheme: SnackBarThemeData(

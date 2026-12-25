@@ -23,6 +23,9 @@ flutter:
     - assets/apps/
     - assets/ente_wordmark.svg
   fonts:
+    - family: Unbounded
+      fonts:
+        - asset: fonts/Unbounded.ttf
     - family: Inter
       fonts:
         - asset: fonts/Inter-Regular.ttf
