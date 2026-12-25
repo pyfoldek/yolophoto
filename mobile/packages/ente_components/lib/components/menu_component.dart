@@ -112,6 +112,10 @@ class _MenuComponentState extends State<MenuComponent> {
                   enabled,
                   surfaceStyle?.backgroundColor,
                 ),
+                borderRadius: borderRadius,
+              ),
+              // In front, so that the line takes no space from the content.
+              foregroundDecoration: BoxDecoration(
                 border: Border.all(
                   width: 2,
                   // Items of a group are inside the line of the group.
